@@ -1,12 +1,16 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import products from "../products.json" with { type: "json" };
 import { SITE_URL } from "../src/data/site.ts";
+import { leadsOutsideBuild } from "./lib/links.ts";
 import { slashes } from "./lib/paths.ts";
 
 const dist = resolve(process.argv[2] ?? "dist");
 const pages = readdirSync(dist, { recursive: true, encoding: "utf8" })
   .map(slashes)
   .filter((path) => path.endsWith(".html"));
+const skippable = process.env["DOCS_PRODUCTS"] ? products : [];
+const built = (slug: string): boolean => existsSync(join(dist, slug));
 const ids = new Map<string, Set<string>>();
 
 function idsOf(file: string): Set<string> {
@@ -35,8 +39,9 @@ for (const path of pages) {
       }
       let file = join(dist, decodeURIComponent(url.pathname));
       if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
-      if (!existsSync(file)) problems.push(`${path}: broken link ${value}`);
-      else if (url.hash && file.endsWith(".html") && !idsOf(file).has(decodeURIComponent(url.hash.slice(1)))) {
+      if (!existsSync(file)) {
+        if (!leadsOutsideBuild(url.pathname, skippable, built)) problems.push(`${path}: broken link ${value}`);
+      } else if (url.hash && file.endsWith(".html") && !idsOf(file).has(decodeURIComponent(url.hash.slice(1)))) {
         problems.push(`${path}: missing anchor ${value}`);
       }
     }

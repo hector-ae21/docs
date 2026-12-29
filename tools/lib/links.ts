@@ -1,6 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 import type { Link } from "../../types/check.ts";
+import type { ProductSource } from "../../types/contract.ts";
 
 /**
  * Says what a relative link of a page means, the way GitHub reads it.
@@ -27,6 +28,21 @@ export function resolveLink(root: string, from: string, url: string): Link {
     if (/^(_assets|_examples)\//.test(inside) && !directory) return { kind: "file", path: inside, anchor };
   }
   return { kind: "repository", path: path === "." ? "" : path.replace(/\/$/, ""), anchor, directory };
+}
+
+/**
+ * Whether an address of the site leads into a listed product that the build does not contain.
+ * The slug of such a product is taken to be its repository name without the `ai_` prefix.
+ *
+ * @param pathname Path of the address, with or without the language segment.
+ * @param listed Every product of the site.
+ * @param built Says whether the build contains the product with that slug.
+ */
+export function leadsOutsideBuild(pathname: string, listed: readonly ProductSource[], built: (slug: string) => boolean): boolean {
+  const [first, second] = pathname.split("/").filter(Boolean);
+  const slug = first === "es" ? second : first;
+  if (slug === undefined || !listed.some(({ repo }) => repo.split("/")[1]?.replace(/^ai_/, "") === slug)) return false;
+  return !built(slug);
 }
 
 function safeDecode(value: string): string {
