@@ -1,0 +1,97 @@
+.site-footer {
+  --accent: var(--brand);
+  margin-top: 5rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.site-footer p,
+.site-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-top,
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.footer-top {
+  justify-content: space-between;
+  padding-block: 1.5rem;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-brand > span {
+  display: grid;
+}
+
+.footer-brand strong {
+  color: var(--text);
+}
+
+.site-footer .footer-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.footer-bottom {
+  padding-block: 0.875rem 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+}
+
+.site-footer .footer-bottom a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-footer .footer-bottom a:hover {
+  color: var(--accent);
+}
+
+.footer-install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer-switches {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+
+.site-footer.compact {
+  margin-top: 2.5rem;
+}
+
+.site-footer.compact .footer-top {
+  padding-block: 1rem 0.75rem;
+}
+
+.site-footer.compact .footer-brand > span > span {
+  display: none;
+}
+
+.article-meta .report {
+  color: var(--muted);
+}
+
+.article-meta .report:hover {
+  color: var(--accent);
+}

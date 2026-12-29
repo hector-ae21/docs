@@ -1,0 +1,84 @@
+---
+import { address } from "../../tools/lib/paths.ts";
+import type { Language } from "../../types/contract.ts";
+import type { SiteProduct } from "../../types/manifest.ts";
+import { strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  product: SiteProduct;
+  language: Language;
+  /** A panel shows the install command and larger links; a compact card only the essentials. */
+  variant: "panel" | "compact";
+  level?: 3 | 4;
+}
+
+const { product, language, variant, level = 3 } = Astro.props;
+const text = strings[language];
+const version = product.versions.find((item) => item.current)!;
+const first = (folder: string): string | undefined => version.pages.find((page) => page.startsWith(`${folder}/`));
+const links = [
+  { label: text.getStarted, icon: "rocket", page: first("getting-started") },
+  { label: text.guides, icon: "compass", page: variant === "panel" ? first("guides") : undefined },
+  { label: text.reference, icon: "book-open", page: first("reference") },
+  { label: text.changelog, icon: "history", page: product.release.page },
+].flatMap(({ label, icon, page }) => (page ? [{ label, icon, href: address(language, version.prefix, page) }] : []));
+const Heading = `h${level}` as "h3" | "h4";
+const { pro } = product.release;
+---
+
+<article
+  class:list={["product-card", "tone", variant]}
+  style={`--light:${product.theme.light.accent};--dark:${product.theme.dark.accent}`}
+  data-project={`${product.title} ${product.summary[language]} ${product.package ?? ""}`.toLowerCase()}
+>
+  <div class="identity">
+    <img src={product.mark} alt="" width="64" height="64" />
+    <div>
+      <Heading class="name">
+        <a href={address(language, version.prefix, "index")}>{product.title}</a>
+      </Heading>
+      <p class="versions-line">
+        <span class="chip">v{version.version}</span>
+        {pro && <a class="chip pro" href={address(language, version.prefix, pro.page)}>{text.pro} {pro.version}</a>}
+      </p>
+    </div>
+  </div>
+  <p class="summary">{product.summary[language]}</p>
+  {
+    variant === "panel" && product.install && (
+      <div class="command">
+        <code>
+          <span aria-hidden="true">$ </span>
+          {product.install}
+        </code>
+        <button
+          type="button"
+          class="icon-button"
+          aria-label={text.copyCommand.replace("{product}", product.title)}
+          data-copy={product.install}
+          data-copied={text.copied}
+          hidden
+        >
+          <Icon name="copy" size={16} />
+          <Icon name="check" size={16} />
+        </button>
+      </div>
+    )
+  }
+  {
+    links.length > 0 && (
+      <ul class="doorways">
+        {links.map((link) => (
+          <li>
+            <a href={link.href}>
+              <Icon name={link.icon} size={16} />
+              {link.label}
+              <span class="visually-hidden"> {product.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</article>

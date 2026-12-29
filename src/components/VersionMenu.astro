@@ -1,0 +1,42 @@
+---
+import { address } from "../../tools/lib/paths.ts";
+import { current } from "../data/manifest.ts";
+import { languageOf, strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+
+const { entry, locale } = Astro.locals.starlightRoute;
+const language = languageOf(locale);
+const found = current(entry.data.portal);
+const versions = found
+  ? [...found.product.versions]
+      .sort((a, b) => b.major - a.major)
+      .map((version) => ({
+        ...version,
+        href: address(language, version.prefix, version.pages.includes(found.page.page) ? found.page.page : "index"),
+      }))
+  : [];
+---
+
+{
+  found &&
+    (versions.length > 1 ? (
+      <details class="versions">
+        <summary class="chip">
+          <span class="visually-hidden">{strings[language].versions}</span>
+          v{found.version.version}
+          <Icon name="chevron-down" size={14} />
+        </summary>
+        <ul>
+          {versions.map((version) => (
+            <li>
+              <a href={version.href} aria-current={version.major === found.version.major ? "true" : undefined}>
+                v{version.version}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ) : (
+      <span class="chip">v{found.version.version}</span>
+    ))
+}

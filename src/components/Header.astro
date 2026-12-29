@@ -1,0 +1,62 @@
+---
+import { address } from "../../tools/lib/paths.ts";
+import { current } from "../data/manifest.ts";
+import { GITHUB_URL, LINKEDIN_URL, ORCID_URL, OWNER, PERSONAL_URL } from "../data/site.ts";
+import { languageOf, strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+import LanguageSwitch from "./LanguageSwitch.astro";
+import Search from "./Search.astro";
+import ThemeButton from "./ThemeButton.astro";
+import VersionMenu from "./VersionMenu.astro";
+
+const { entry, locale } = Astro.locals.starlightRoute;
+const language = languageOf(locale);
+const text = strings[language];
+const found = current(entry.data.portal);
+const github = found ? `https://github.com/${found.product.repo}` : GITHUB_URL;
+---
+
+<div class="bar">
+  <div class="start">
+    <button type="button" class="icon-button back" aria-label={text.back} data-back>
+      <Icon name="arrow-left" />
+    </button>
+    <a class="brand" href={language === "es" ? "/es/" : "/"} aria-label={found ? text.home : undefined}>
+      <img src="/favicon.svg" alt="" width="28" height="28" />
+      {!found && <span>{OWNER}</span>}
+    </a>
+    {
+      found && (
+        <>
+          <a class="product" href={address(language, found.version.prefix, "index")}>
+            <img src={found.product.mark} alt="" width="28" height="28" />
+            <span>
+              <strong>{found.product.title}</strong>
+              <small>{text.by}</small>
+            </span>
+          </a>
+          <span class="wide">
+            <VersionMenu />
+          </span>
+        </>
+      )
+    }
+  </div>
+  <div class="end">
+    <Search />
+    <span class="tools">
+      <LanguageSwitch />
+      <ThemeButton />
+    </span>
+    <a class="icon-button wide" href={github} aria-label={text.github}>
+      <Icon name="github" />
+    </a>
+    <a class="icon-button wide" href={LINKEDIN_URL} aria-label={text.linkedin}>
+      <Icon name="linkedin" />
+    </a>
+    <a class="icon-button wide" href={ORCID_URL} aria-label={text.orcid}>
+      <Icon name="orcid" />
+    </a>
+    <a class="personal wide" href={PERSONAL_URL}>harrechea.dev</a>
+  </div>
+</div>

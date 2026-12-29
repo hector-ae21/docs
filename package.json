@@ -1,0 +1,53 @@
+{
+  "name": "docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Documentation of the projects of Hector Arrechea",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "sync": "node tools/sync.ts",
+    "dev": "node tools/sync.ts && astro dev",
+    "build": "node tools/sync.ts && astro build --force",
+    "preview": "astro preview",
+    "check": "node tools/check.ts",
+    "typecheck": "astro check",
+    "test": "node --test \"tests/unit/*.test.ts\"",
+    "test:browser": "playwright test",
+    "verify": "node tools/verify.ts"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/starlight": "^0.43.4",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "astro": "^7.5.4",
+    "github-slugger": "^2.0.0",
+    "lucide-static": "^1.96.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.12",
+    "html-validate": "^11.30.0",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    },
+    "domutils": "^4.1.0"
+  }
+}

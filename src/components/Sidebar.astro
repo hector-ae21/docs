@@ -1,0 +1,46 @@
+---
+import { current } from "../data/manifest.ts";
+import { languageOf, strings } from "../i18n.ts";
+import MenuTree from "./MenuTree.astro";
+import MobileMenuFooter from "./MobileMenuFooter.astro";
+
+const { entry, locale } = Astro.locals.starlightRoute;
+const language = languageOf(locale);
+const found = current(entry.data.portal);
+---
+
+{
+  found && (
+    <div class="product-menu" data-product={found.version.prefix}>
+      <p class="visually-hidden">
+        {strings[language].menu} {found.product.title}
+      </p>
+      <MenuTree nodes={found.version.menu} language={language} prefix={found.version.prefix} page={found.page.page} />
+    </div>
+  )
+}
+<div class="md:sl-hidden"><MobileMenuFooter /></div>
+
+<script is:inline>
+  (() => {
+    const pane = document.getElementById("starlight__sidebar");
+    const menu = pane?.querySelector("[data-product]");
+    if (!pane || !menu) return;
+    const key = "docs-menu:" + menu.dataset.product;
+    try {
+      pane.scrollTop = Number(sessionStorage.getItem(key)) || 0;
+      addEventListener("pagehide", () => sessionStorage.setItem(key, String(pane.scrollTop)));
+    } catch {
+      pane.scrollTop = 0;
+    }
+    const row = pane.querySelector('[aria-current="page"]');
+    if (row && pane.clientHeight) {
+      const offset = row.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+      if (offset < 0 || offset > pane.clientHeight - 48) pane.scrollTop += offset - pane.clientHeight / 2;
+    }
+  })();
+</script>
+
+<script>
+  import "../scripts/menu.ts";
+</script>

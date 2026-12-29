@@ -1,0 +1,93 @@
+---
+import SkipLink from "@astrojs/starlight/components/SkipLink.astro";
+import { createLayout, grow, seedOf } from "../scripts/network/layout.ts";
+import { toSvg } from "../scripts/network/svg.ts";
+
+/** Without JavaScript, one drawing of the first screen stands in for the canvas. */
+const drawing = toSvg(grow(createLayout(seedOf(Astro.url.pathname), 1440, []), 600));
+---
+
+<SkipLink />
+<div aria-hidden="true">
+  <canvas class="network" data-network></canvas>
+  <noscript>
+    <svg class="network-static" viewBox="0 0 1440 600" preserveAspectRatio="xMaxYMin slice">
+      <Fragment set:html={drawing} />
+    </svg>
+  </noscript>
+</div>
+
+<style>
+  .network,
+  .network-static {
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .network {
+    height: 100lvh;
+    border: 0 solid var(--muted);
+    color: var(--accent);
+  }
+
+  .network-static {
+    position: absolute;
+    height: 37.5rem;
+    color: var(--muted);
+    opacity: 0.6;
+    mask-composite: intersect;
+    mask-image: linear-gradient(90deg, transparent 52%, #000 80%), linear-gradient(#000 60%, transparent);
+  }
+
+  :global(:root[data-has-sidebar]) .network {
+    --network-column: 1px;
+    --network-events-deep: 3;
+  }
+
+  :global(:root[data-has-sidebar]) .network-static {
+    opacity: 0.25;
+  }
+
+  :global(.map .board :is(path, circle:not(.orbit))) {
+    display: none;
+  }
+
+  :global(.home-hero) {
+    --network-strength: 1;
+    --network-events: 11;
+  }
+
+  :global(.listing .filter) {
+    --network-strength: 0.65;
+    --network-events: 6;
+  }
+
+  @media (max-width: 61.99rem) {
+    .network-static {
+      display: none;
+    }
+  }
+
+  @media print {
+    .network,
+    .network-static {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { mountNetwork } from "../scripts/network/index.ts";
+
+  mountNetwork(document.querySelector<HTMLCanvasElement>("canvas[data-network]")!, {
+    top: ".home-hero, .listing .filter",
+    clear: ".home-intro, .map",
+    quiet: ":root[data-has-sidebar] main .sl-container",
+  });
+</script>

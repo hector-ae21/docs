@@ -1,0 +1,21 @@
+---
+import { catalogueAddress } from "../data/home.ts";
+import { languageOf, strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+
+const { entry, locale } = Astro.locals.starlightRoute;
+const language = languageOf(locale);
+const other = language === "en" ? "es" : "en";
+const path = entry.id === "404" ? "/" : Astro.url.pathname.replace(/^\/es(?=\/|$)/, "") || "/";
+const listing = Astro.url.pathname.replace(/\/?$/, "/") === catalogueAddress[language];
+const href = listing ? catalogueAddress[other] : other === "es" ? `/es${path}` : path;
+---
+
+<a class="language-link" href={href} lang={other} hreflang={other} data-language={other}>
+  <Icon name="globe" size={16} />
+  <span>{strings[other].languageName}</span>
+</a>
+
+<script>
+  import "../scripts/language.ts";
+</script>

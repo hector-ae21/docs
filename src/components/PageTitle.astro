@@ -1,0 +1,80 @@
+---
+import { current } from "../data/manifest.ts";
+import { languageOf, strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+
+const { entry, locale } = Astro.locals.starlightRoute;
+const text = strings[languageOf(locale)];
+const found = current(entry.data.portal);
+const page = found?.page;
+const hero = page?.hero;
+const filter = found ? `product:${found.product.title}` : undefined;
+/** The home page draws its own heading. */
+const home = /^\/(es\/)?$/.test(Astro.url.pathname);
+---
+
+{
+  home ? null : hero && found ? (
+    <div class="hero" data-pagefind-meta={filter}>
+      <div class="hero-text">
+        <p class="eyebrow">{hero.eyebrow}</p>
+        <h1 id="_top" data-pagefind-meta={`title:${entry.data.title}`} data-pagefind-filter={filter}>
+          {hero.title} <span>{hero.highlight}</span>
+        </h1>
+        <p class="lead">{hero.lead}</p>
+        {page!.actions && (
+          <p class="actions">
+            {page!.actions.map((action) => (
+              <a class:list={["button", { primary: action.primary }]} href={action.href}>
+                {action.label}
+                {action.primary && <Icon name="arrow-right" size={16} />}
+              </a>
+            ))}
+          </p>
+        )}
+      </div>
+      <div class="hero-mark">
+        <img src={found.product.mark} alt="" width="220" height="220" />
+        {found.product.package && (
+          <a href={`https://www.npmjs.com/package/${found.product.package}`}>
+            <code>{found.product.package}</code>
+          </a>
+        )}
+      </div>
+      {page!.facts && (
+        <dl class="facts">
+          {page!.facts.map((fact) => (
+            <div>
+              <dt>{fact.value}</dt>
+              <dd>{fact.label}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  ) : (
+    <div data-pagefind-meta={filter}>
+      <h1 id="_top" data-pagefind-meta="title" data-pagefind-filter={filter}>
+        {entry.data.title}
+      </h1>
+      {page?.badge === "pro" && found ? (
+        <p class="alert alert-pro edition" role="note">
+          {(page.since ? text.edition : text.editionAny).replace("{product}", found.product.title).replace("{since}", page.since ?? "")}
+        </p>
+      ) : (page?.badge || page?.since) && (
+        <p class="badges">
+          {page.badge && <span class={`badge badge-${page.badge}`}>{text[page.badge]}</span>}
+          {page.since && (
+            <span class="badge">
+              {text.since} {page.since}
+            </span>
+          )}
+        </p>
+      )}
+    </div>
+  )
+}
+
+<script>
+  import "../scripts/content.ts";
+</script>

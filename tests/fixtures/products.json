@@ -1,0 +1,4 @@
+[
+  { "repo": "example/sample-tool", "versions": ["v0.x"], "group": "policy", "install": "npm install --global sample-tool" },
+  { "repo": "example/sample-kit", "versions": [], "group": "not-a-known-group" }
+]

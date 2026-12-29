@@ -1,0 +1,9 @@
+---
+import { languageOf, strings } from "../i18n.ts";
+
+const { locale } = Astro.locals.starlightRoute;
+const text = strings[languageOf(locale)];
+---
+
+<button type="button" class="install" data-install hidden>{text.install}</button>
+<p class="install-hint" data-install-hint hidden>{text.installHint}</p>

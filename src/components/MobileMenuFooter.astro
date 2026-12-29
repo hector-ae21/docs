@@ -1,0 +1,31 @@
+---
+import { current } from "../data/manifest.ts";
+import { GITHUB_URL, LINKEDIN_URL, ORCID_URL, PERSONAL_URL } from "../data/site.ts";
+import { languageOf, strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+import Install from "./Install.astro";
+import LanguageSwitch from "./LanguageSwitch.astro";
+import ThemeButton from "./ThemeButton.astro";
+import VersionMenu from "./VersionMenu.astro";
+
+const { entry, locale } = Astro.locals.starlightRoute;
+const text = strings[languageOf(locale)];
+const found = current(entry.data.portal);
+---
+
+<div class="menu-footer">
+  <VersionMenu />
+  <LanguageSwitch />
+  <ThemeButton />
+  <a class="icon-button" href={found ? `https://github.com/${found.product.repo}` : GITHUB_URL} aria-label={text.github}>
+    <Icon name="github" />
+  </a>
+  <a class="icon-button" href={LINKEDIN_URL} aria-label={text.linkedin}>
+    <Icon name="linkedin" />
+  </a>
+  <a class="icon-button" href={ORCID_URL} aria-label={text.orcid}>
+    <Icon name="orcid" />
+  </a>
+  <a class="personal" href={PERSONAL_URL}>harrechea.dev</a>
+  <Install />
+</div>

@@ -1,0 +1,177 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { destinations, featuredProducts, GROUP_LIMIT, groupProducts, latestReleases, PANEL_LIMIT } from "../../tools/lib/home.ts";
+import { address } from "../../tools/lib/paths.ts";
+import type { Language } from "../../types/contract.ts";
+import { catalogueAddress, externalSites, featured, otherGroup, projectGroups, shortcuts, tasks } from "../data/home.ts";
+import { manifest } from "../data/manifest.ts";
+import { strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+import ProductCard from "./ProductCard.astro";
+import ProductMap from "./ProductMap.astro";
+import "../styles/home.css";
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const text = strings[language];
+const { products } = manifest;
+const current = (product: (typeof products)[number]) => product.versions.find((item) => item.current)!;
+const link = <Item extends ReturnType<typeof destinations>[number]>({ product, page, label }: Item) => ({
+  product,
+  label: label[language],
+  href: address(language, current(product).prefix, page),
+});
+const quick = destinations(shortcuts, products).map(link);
+const wanted = destinations(tasks, products).map(link);
+const groups = groupProducts(products, projectGroups, otherGroup);
+const latest = latestReleases(products);
+const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+---
+
+<StarlightPage
+  frontmatter={{ title: text.homeHeading, description: text.homeLead, template: "splash", editUrl: false, pagefind: false }}
+>
+  <div class="home not-content">
+    <div class="home-hero">
+      <div class="home-intro">
+        <h1 id="_top">{text.heroStart} <span>{text.heroAccent}</span></h1>
+        <p class="home-lead">{text.homeLead}</p>
+        <div class="search-slot">
+          <button type="button" class="search-field" aria-haspopup="dialog" data-search-open hidden>
+            <Icon name="search" size={20} />
+            <span>{text.heroSearch}</span>
+            <kbd aria-hidden="true">Ctrl K</kbd>
+          </button>
+          <noscript>
+            <a class="search-field" href={catalogueAddress[language]}>
+              <Icon name="list" size={20} />
+              <span>{text.allProjects}</span>
+            </a>
+          </noscript>
+        </div>
+        <ul class="shortcuts" aria-label={text.heroShortcuts}>
+          {
+            quick.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <ProductMap language={language} products={featuredProducts(products, featured)} />
+    </div>
+
+    {
+      groups.map(({ group, products: members }) => {
+        const dense = members.length > PANEL_LIMIT;
+        return (
+          <section class:list={["group", dense ? "dense" : group.layout]} aria-labelledby={`group-${group.id}`}>
+            <div class="section-head">
+              <h2 id={`group-${group.id}`}>{group.name[language]}</h2>
+              <p>{group.intro[language]}</p>
+              {members.length > GROUP_LIMIT && (
+                <a class="see-all" href={`${catalogueAddress[language]}#${group.id}`}>
+                  {text.seeAll} ({members.length})
+                  <span class="visually-hidden"> {group.name[language]}</span>
+                  <Icon name="arrow-right" size={16} />
+                </a>
+              )}
+            </div>
+            <div class="cards">
+              {members.slice(0, GROUP_LIMIT).map((product) => (
+                <ProductCard product={product} language={language} variant={dense ? "compact" : "panel"} />
+              ))}
+            </div>
+          </section>
+        );
+      })
+    }
+
+    <p class="everything">
+      <a href={catalogueAddress[language]}>
+        {text.allProjects}
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </p>
+
+    {
+      wanted.length > 0 && (
+        <section aria-labelledby="tasks-title">
+          <div class="section-head">
+            <h2 id="tasks-title">{text.tasksHeading}</h2>
+          </div>
+          <ul class="tasks">
+            {wanted.map((task) => (
+              <li class="tone" style={`--light:${task.product.theme.light.accent};--dark:${task.product.theme.dark.accent}`}>
+                <img src={task.product.mark} alt="" width="36" height="36" />
+                <span>
+                  <a href={task.href}>{task.label}</a>
+                  <small>{task.product.title}</small>
+                </span>
+                <Icon name="arrow-right" size={18} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <div class="closing">
+      <section aria-labelledby="latest-title">
+        <div class="section-head">
+          <h2 id="latest-title">{text.latestHeading}</h2>
+        </div>
+        <ul class="latest">
+          {
+            latest.map((product) => (
+              <li>
+                <img src={product.mark} alt="" width="28" height="28" />
+                <a class="latest-name" href={address(language, current(product).prefix, "index")}>
+                  {product.title}
+                </a>
+                <span class="latest-version">v{current(product).version}</span>
+                <span class="latest-date">
+                  {product.release.date && (
+                    <time datetime={product.release.date}>{day.format(new Date(product.release.date))}</time>
+                  )}
+                </span>
+                {product.release.page && (
+                  <a class="latest-log" href={address(language, current(product).prefix, product.release.page)}>
+                    {text.changelog}
+                    <span class="visually-hidden"> {product.title}</span>
+                  </a>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section aria-labelledby="more-title">
+        <div class="section-head">
+          <h2 id="more-title">{text.moreHeading}</h2>
+        </div>
+        <ul class="external">
+          {
+            externalSites.map((site) => (
+              <li>
+                <a href={site.href}>
+                  {site.name}
+                  <Icon name="arrow-up-right" size={16} />
+                </a>
+                <p>{site.summary[language]}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</StarlightPage>
+
+<script>
+  import "../scripts/home.ts";
+</script>

@@ -1,0 +1,67 @@
+{
+  "slug": "sample-tool",
+  "title": "Sample Tool",
+  "summary": {
+    "en": "A small product that uses every feature of the portal.",
+    "es": "Un producto pequeño que usa todas las funciones del portal."
+  },
+  "package": "sample-tool",
+  "brand": {
+    "mark": "brand/mark.svg"
+  },
+  "theme": {
+    "light": {
+      "accent": "#6a26bd",
+      "accentSoft": "#f0e7fd",
+      "highlight": "#a81e5b",
+      "warm": "#ff9a3d"
+    },
+    "dark": {
+      "accent": "#c9a3ff",
+      "accentSoft": "#2c1d55",
+      "highlight": "#ff8fb8",
+      "warm": "#ff9a3d"
+    },
+    "gradient": [
+      "#8b3fe0",
+      "#f0457f",
+      "#ff9a3d"
+    ]
+  },
+  "nav": [
+    "index",
+    {
+      "label": {
+        "en": "Get started",
+        "es": "Primeros pasos"
+      },
+      "icon": "rocket",
+      "page": "getting-started/index",
+      "items": [
+        "getting-started/install",
+        {
+          "label": {
+            "en": "Deeper",
+            "es": "Más a fondo"
+          },
+          "items": [
+            "getting-started/configure"
+          ]
+        }
+      ]
+    },
+    {
+      "label": {
+        "en": "Reference",
+        "es": "Referencia"
+      },
+      "icon": "book-open",
+      "items": [
+        "reference/commands"
+      ]
+    }
+  ],
+  "redirects": {
+    "install": "getting-started/install"
+  }
+}

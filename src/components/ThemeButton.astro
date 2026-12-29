@@ -1,0 +1,15 @@
+---
+import { languageOf, strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+
+const text = strings[languageOf(Astro.locals.starlightRoute.locale)];
+---
+
+<button type="button" class="icon-button theme-button" aria-label={text.theme} aria-pressed="true" data-theme-toggle hidden>
+  <Icon name="sun" />
+  <Icon name="moon" />
+</button>
+
+<script>
+  import "../scripts/theme.ts";
+</script>

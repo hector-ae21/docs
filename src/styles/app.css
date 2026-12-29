@@ -1,0 +1,90 @@
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+:root,
+:root[data-theme="light"] {
+  --sl-nav-height: calc(4.25rem + var(--safe-top));
+}
+
+.page > .header {
+  padding-top: calc(0.625rem + var(--safe-top));
+  padding-inline: max(0.75rem, var(--safe-left)) max(0.75rem, var(--safe-right));
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:root[data-has-sidebar] .page > .header {
+  padding-inline-end: max(0.75rem, var(--safe-right));
+}
+
+.page .sl-menu-button {
+  top: calc(var(--safe-top) + 1rem);
+  inset-inline-end: calc(1.25rem + var(--safe-right));
+}
+
+.page .main-frame {
+  padding-inline-end: var(--safe-right);
+  padding-bottom: var(--safe-bottom);
+}
+
+@media (max-width: 49.99rem) {
+  .page .main-frame {
+    padding-inline-start: var(--safe-left);
+  }
+}
+
+.page .sidebar-pane {
+  padding-inline-start: var(--safe-left);
+  overscroll-behavior: contain;
+}
+
+.menu-footer {
+  padding-bottom: calc(1rem + var(--safe-bottom));
+}
+
+.search-dialog {
+  max-height: min(40rem, 100% - 3rem - var(--safe-top) - var(--safe-bottom));
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 49.99rem) {
+  .search-dialog {
+    margin-top: calc(1rem + var(--safe-top));
+  }
+}
+
+.back {
+  display: none;
+}
+
+@media (display-mode: standalone) {
+  .has-history .back {
+    display: inline-grid;
+  }
+}
+
+.install {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.install:hover {
+  color: var(--accent);
+}
+
+.install-hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

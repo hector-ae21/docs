@@ -1,0 +1,78 @@
+---
+import { address } from "../../tools/lib/paths.ts";
+import type { Language } from "../../types/contract.ts";
+import type { SiteProduct } from "../../types/manifest.ts";
+import { strings } from "../i18n.ts";
+
+interface Props {
+  language: Language;
+  /** At most six. */
+  products: SiteProduct[];
+}
+
+const { language, products } = Astro.props;
+const WIDTH = 520;
+const HEIGHT = 460;
+const hub = { x: 260, y: 230 };
+
+/** Where the products sit around the hub, for each number of them. */
+const layouts: [number, number][][] = [
+  [[260, 62]],
+  [[104, 104], [416, 356]],
+  [[96, 110], [430, 120], [260, 392]],
+  [[96, 94], [424, 94], [424, 366], [96, 366]],
+  [[104, 86], [414, 76], [446, 300], [260, 396], [76, 290]],
+  [[120, 76], [396, 76], [452, 232], [396, 384], [120, 384], [68, 232]],
+];
+const places = layouts[products.length - 1] ?? [];
+
+/** A trace of a circuit from the hub: a diagonal first, then straight on. */
+function trace([x, y]: [number, number]): string {
+  const [dx, dy] = [x - hub.x, y - hub.y];
+  const step = Math.min(Math.abs(dx), Math.abs(dy));
+  return `M${hub.x} ${hub.y}L${hub.x + Math.sign(dx) * step} ${hub.y + Math.sign(dy) * step}L${x} ${y}`;
+}
+---
+
+<nav class="map" aria-label={strings[language].productMap}>
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true" focusable="false">
+    <g class="board">
+      <path d="M20 180h60l30 30M500 160h-50l-22-22M180 24v40l24 24M340 436v-34l-22-22M26 420h70l28-28M496 420h-44l-20-20M300 20h60l20 20" />
+      <circle cx="20" cy="180" r="3" />
+      <circle cx="500" cy="160" r="3" />
+      <circle cx="180" cy="24" r="3" />
+      <circle cx="340" cy="436" r="3" />
+      <circle cx="26" cy="420" r="3" />
+      <circle cx="496" cy="420" r="3" />
+      <circle cx="300" cy="20" r="3" />
+      <circle cx={hub.x} cy={hub.y} r="74" class="orbit" />
+    </g>
+    {
+      products.map((product, index) => (
+        <g
+          class="tone"
+          style={`--light:${product.theme.light.accent};--dark:${product.theme.dark.accent};--index:${index}`}
+        >
+          <path class="trace" d={trace(places[index]!)} />
+          <path class="pulse" d={trace(places[index]!)} pathLength="100" />
+        </g>
+      ))
+    }
+  </svg>
+  <img class="hub" src="/favicon.svg" alt="" width="84" height="84" />
+  <ul>
+    {
+      products.map((product, index) => (
+        <li
+          class="tone"
+          style={`--light:${product.theme.light.accent};--dark:${product.theme.dark.accent};--x:${(places[index]![0] / WIDTH) * 100}%;--y:${(places[index]![1] / HEIGHT) * 100}%`}
+        >
+          <a href={address(language, product.versions.find((item) => item.current)!.prefix, "index")}>
+            <img src={product.mark} alt="" width="52" height="52" />
+            <span>{product.title}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

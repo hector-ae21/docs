@@ -1,0 +1,11 @@
+export const SITE_URL = "https://docs.harrechea.dev";
+export const PERSONAL_URL = "https://harrechea.dev";
+export const GITHUB_URL = "https://github.com/hector-ae21";
+export const LINKEDIN_URL = "https://www.linkedin.com/in/hector-arrechea/";
+export const ORCID_URL = "https://orcid.org/0009-0008-0090-3927";
+export const PORTAL_URL = "https://github.com/hector-ae21/docs";
+export const SUPPORT_URL = "https://ko-fi.com/hectorae21";
+export const NPM_URL = "https://www.npmjs.com/~hector21";
+export const DIDACTIKA_URL = "https://docs.didactika.org/";
+export const RESILIENTMQ_URL = "https://github.com/resilientmq";
+export const OWNER = "Hector Arrechea";

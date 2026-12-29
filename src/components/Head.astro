@@ -1,0 +1,60 @@
+---
+import mono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import sans from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import { PAGE_COLOR } from "../data/app.ts";
+import { current } from "../data/manifest.ts";
+import { OWNER } from "../data/site.ts";
+import { languageOf } from "../i18n.ts";
+import type { ThemeColors } from "../../types/contract.ts";
+
+const { head, entry } = Astro.locals.starlightRoute;
+const product = current(entry.data.portal)?.product;
+
+const variables = (colors: ThemeColors): string =>
+  `--accent:${colors.accent};--accent-soft:${colors.accentSoft};--highlight:${colors.highlight};--warm:${colors.warm};--action:${colors.accent}`;
+
+const theme =
+  product &&
+  `:root{${variables(product.theme.dark)};--gradient:linear-gradient(90deg,${product.theme.gradient.join(",")});--on-action:#242022}` +
+    `:root[data-theme="light"]{${variables(product.theme.light)};--on-action:#fff}`;
+const home = Astro.url.pathname === "/";
+const manifestHref = languageOf(Astro.locals.starlightRoute.locale) === "es" ? "/es/manifest.webmanifest" : "/manifest.webmanifest";
+---
+
+{head.map(({ tag: Tag, attrs, content }) => <Tag {...attrs} set:html={content} />)}
+<link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={mono} as="font" type="font/woff2" crossorigin />
+{theme && <style is:inline set:html={theme} />}
+<link rel="manifest" href={manifestHref} />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content={`${OWNER} Docs`} />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content={PAGE_COLOR.dark} />
+<script is:inline define:vars={{ colors: PAGE_COLOR }}>
+  (() => {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const paint = () => (meta.content = root.dataset.theme === "light" ? colors.light : colors.dark);
+    new MutationObserver(paint).observe(root, { attributeFilter: ["data-theme"] });
+    paint();
+    if ("navigation" in window ? window.navigation.canGoBack : history.length > 1) root.classList.add("has-history");
+  })();
+</script>
+<script is:inline>
+  document.documentElement.classList.add("js");
+</script>
+{
+  home && (
+    <script is:inline>
+      (() => {
+        try {
+          if (localStorage.getItem("docs-language") !== "es") return;
+        } catch {
+          return;
+        }
+        if (!document.referrer.startsWith(location.origin + "/")) location.replace("/es/" + location.search + location.hash);
+      })();
+    </script>
+  )
+}

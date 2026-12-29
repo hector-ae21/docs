@@ -1,0 +1,40 @@
+name: Check docs
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PRODUCT: ${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hector-ae21/docs
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sources/${{ github.event.repository.name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check the documentation
+        run: node tools/check.ts "sources/$PRODUCT"
+      - name: Build this product alone
+        env:
+          REPOSITORY: ${{ github.repository }}
+          DOCS_PRODUCTS: products.check.json
+          DOCS_SOURCES: sources
+        run: |
+          node -e 'require("fs").writeFileSync("products.check.json", JSON.stringify([{ repo: process.env.REPOSITORY, versions: [] }]))'
+          npm run build
+          node tools/links.ts

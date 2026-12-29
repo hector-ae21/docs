@@ -1,0 +1,7 @@
+[
+  { "repo": "hector-ae21/octoform", "versions": [], "group": "policy", "install": "npm install --global @hector21/octoform" },
+  { "repo": "hector-ae21/kitsuform", "versions": [], "group": "policy", "install": "npm install --global @hector21/kitsuform" },
+  { "repo": "hector-ae21/ai_sharedgraph", "versions": [], "group": "agents", "install": "npm install --global sharedgraph" },
+  { "repo": "hector-ae21/ai_rup-flow", "versions": [], "group": "agents", "install": "npx skills add hector-ae21/ai_rup-flow" },
+  { "repo": "hector-ae21/http-response-client", "versions": [], "group": "libraries", "install": "npm install http-response-client" }
+]

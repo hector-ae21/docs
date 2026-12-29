@@ -1,0 +1,52 @@
+---
+import { current, manifest } from "../data/manifest.ts";
+import { languageOf, strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+
+const { entry, locale } = Astro.locals.starlightRoute;
+const text = strings[languageOf(locale)];
+const found = current(entry.data.portal);
+const { searchEmpty, searchResults, searchResult, searchUnavailable } = text;
+---
+
+<button type="button" class="search-open" aria-haspopup="dialog" data-search-open hidden>
+  <Icon name="search" size={16} />
+  <span class="search-label">{text.search}</span>
+  <kbd aria-hidden="true">Ctrl K</kbd>
+</button>
+<dialog
+  class="search-dialog"
+  aria-label={text.search}
+  data-search
+  data-strings={JSON.stringify({ searchEmpty, searchResults, searchResult, searchUnavailable })}
+>
+  <div class="search-head">
+    <input type="search" placeholder={text.searchPlaceholder} aria-label={text.searchPlaceholder} autocomplete="off" />
+    <button type="button" class="search-close" data-search-close>
+      <Icon name="x" size={18} />
+      <span>{text.searchClose}</span>
+    </button>
+  </div>
+  <p class="search-scope">
+    <label>
+      <span>{text.searchScope}</span>
+      <select>
+        <option value="">{text.searchAll}</option>
+        {
+          manifest.products.map((product) => (
+            <option value={product.title} selected={product.slug === found?.product.slug}>
+              {product.title}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+  </p>
+  <p class="search-status" role="status"></p>
+  <button type="button" class="button search-all" hidden>{text.searchEmptyAll}</button>
+  <ul class="search-results"></ul>
+</dialog>
+
+<script>
+  import "../scripts/search.ts";
+</script>

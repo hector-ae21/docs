@@ -1,0 +1,55 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { groupProducts } from "../../tools/lib/home.ts";
+import type { Language } from "../../types/contract.ts";
+import { otherGroup, projectGroups } from "../data/home.ts";
+import { manifest } from "../data/manifest.ts";
+import { strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+import ProductCard from "./ProductCard.astro";
+import "../styles/home.css";
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const text = strings[language];
+const groups = groupProducts(manifest.products, projectGroups, otherGroup);
+---
+
+<StarlightPage
+  frontmatter={{ title: text.allProjects, description: text.projectsLead, template: "splash", editUrl: false, pagefind: false }}
+>
+  <div class="home listing not-content">
+    <p class="home-lead">{text.projectsLead}</p>
+    <div class="filter" data-filter data-one={text.projectCount} data-many={text.projectsCount} hidden>
+      <label>
+        <Icon name="search" size={18} />
+        <span class="visually-hidden">{text.projectsFilter}</span>
+        <input type="search" placeholder={text.projectsFilter} autocomplete="off" />
+      </label>
+      <p role="status"></p>
+    </div>
+    <p class="empty" hidden>{text.projectsEmpty}</p>
+    {
+      groups.map(({ group, products }) => (
+        <section class="group dense" id={group.id} aria-labelledby={`group-${group.id}`} data-group>
+          <div class="section-head">
+            <h2 id={`group-${group.id}`}>{group.name[language]}</h2>
+            <p>{group.intro[language]}</p>
+          </div>
+          <div class="cards">
+            {products.map((product) => (
+              <ProductCard product={product} language={language} variant="compact" />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</StarlightPage>
+
+<script>
+  import "../scripts/home.ts";
+</script>

@@ -1,0 +1,69 @@
+---
+import { holds } from "../../tools/lib/menu.ts";
+import { address } from "../../tools/lib/paths.ts";
+import type { Language } from "../../types/contract.ts";
+import type { MenuNode } from "../../types/manifest.ts";
+import { strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
+import MenuTree from "./MenuTree.astro";
+
+interface Props {
+  nodes: MenuNode[];
+  language: Language;
+  prefix: string;
+  page: string;
+  /** Distinguishes the ids of the sections. */
+  path?: string;
+}
+
+const { nodes, language, prefix, page, path = "menu" } = Astro.props;
+const first = path === "menu";
+---
+
+<ul class:list={["menu", { "menu-root": first }]} id={path}>
+  {
+    nodes.map((node, at) => {
+      const open = holds(node, page);
+      const id = `${path}-${at}`;
+      const current = node.page === page;
+      const label = node.label[language];
+      const icon = first ? <Icon name={node.icon ?? (node.page === "index" ? "house" : "file-text")} size={17} /> : null;
+      const group = node.items.length > 0;
+      return (
+        <li>
+          <div class:list={["row", { current, branch: group && open }]}>
+            {node.page ? (
+              <a href={address(language, prefix, node.page)} aria-current={current ? "page" : undefined}>
+                {icon}
+                <span>{label}</span>
+              </a>
+            ) : (
+              <button type="button" class="section" aria-expanded={open ? "true" : "false"} aria-controls={id} data-twist>
+                {icon}
+                <span>{label}</span>
+                <Icon name="chevron-right" size={16} />
+              </button>
+            )}
+            {group && node.page && (
+              <button
+                type="button"
+                class="twist"
+                aria-expanded={open ? "true" : "false"}
+                aria-controls={id}
+                aria-label={`${strings[language].expand} ${label}`}
+                data-twist
+              >
+                <Icon name="chevron-right" size={16} />
+              </button>
+            )}
+          </div>
+          {group && (
+            <div hidden={!open}>
+              <MenuTree nodes={node.items} language={language} prefix={prefix} page={page} path={id} />
+            </div>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>
