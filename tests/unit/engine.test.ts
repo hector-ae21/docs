@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { checkProduct, formatProblem } from "../../tools/lib/checks.ts";
 import { contrast } from "../../tools/lib/contrast.ts";
 import { imageSize, localizedImage, svgBackground } from "../../tools/lib/images.ts";
-import { repositoryAddress, resolveLink } from "../../tools/lib/links.ts";
+import { leadsOutsideBuild, repositoryAddress, resolveLink } from "../../tools/lib/links.ts";
 import { anchors, headings, parseMarkdown } from "../../tools/lib/markdown.ts";
 import { buildMenu, menuOrder } from "../../tools/lib/menu.ts";
 import { address, fileAddress } from "../../tools/lib/paths.ts";
@@ -169,4 +169,20 @@ test("every accent reaches AA contrast", () => {
       assert.ok(contrast(accent, mix(accent, token("surface", scheme), 0.1)) >= 4.5, `${name} ${scheme} current page`);
     }
   }
+});
+
+test("only a link into a listed product that was not built leads outside the build", () => {
+  const listed = [
+    { repo: "owner/octoform", versions: [] },
+    { repo: "owner/ai_sharedgraph", versions: [] },
+    { repo: "owner/kitsuform", versions: [] },
+  ];
+  const outside = (pathname: string): boolean => leadsOutsideBuild(pathname, listed, (slug) => slug === "kitsuform");
+  assert.equal(outside("/octoform/"), true);
+  assert.equal(outside("/es/octoform/guides/"), true);
+  assert.equal(outside("/sharedgraph/"), true);
+  assert.equal(outside("/kitsuform/missing/"), false);
+  assert.equal(outside("/unknown/"), false);
+  assert.equal(outside("/es/"), false);
+  assert.equal(leadsOutsideBuild("/octoform/", [], () => false), false);
 });
