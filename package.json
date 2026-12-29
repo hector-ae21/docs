@@ -41,7 +41,7 @@
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",
     "html-validate": "^11.30.0",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "svgo": {
