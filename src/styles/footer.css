@@ -1,10 +1,18 @@
 .site-footer {
   --accent: var(--brand);
-  margin-top: 5rem;
+  margin-top: auto;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.4;
+}
+
+.sl-container > :has(+ .site-footer) {
+  margin-bottom: 5rem;
+}
+
+.sl-container > .article-end:has(+ .site-footer) {
+  margin-bottom: 2.5rem;
 }
 
 .site-footer p,
@@ -107,10 +115,6 @@
     align-items: flex-start;
     gap: 1rem;
   }
-}
-
-.site-footer.compact {
-  margin-top: 2.5rem;
 }
 
 .site-footer.compact .footer-top {

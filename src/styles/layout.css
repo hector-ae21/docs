@@ -20,6 +20,78 @@ body {
   background: transparent;
 }
 
+@media (min-width: 120rem) {
+  html {
+    font-size: min(125%, 100% + (100vw - 120rem) * 0.0042);
+  }
+}
+
+.main-frame,
+.main-frame > div,
+.main-pane,
+.main-pane > main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.main-frame .main-pane > main {
+  padding-bottom: 0;
+}
+
+.main-pane > main > .content-panel:last-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+.main-pane > main > .content-panel:last-child > .sl-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+}
+
+@media (min-width: 72rem) {
+  .main-frame > div {
+    flex-direction: row;
+  }
+
+  :root[data-has-sidebar] {
+    --sl-content-width: 100rem;
+    --sl-content-pad-x: 2.5rem;
+  }
+
+  :root[data-has-sidebar] .main-pane {
+    --sl-content-margin-inline: 0;
+  }
+
+  :root[data-has-sidebar][data-has-toc] .main-pane {
+    flex: 0 1 calc(var(--sl-content-width) + 2 * var(--sl-content-pad-x));
+    width: auto;
+    min-width: 0;
+  }
+
+  .main-frame .right-sidebar-container {
+    flex: 1 0 17rem;
+    width: auto;
+    margin: 0;
+  }
+
+  .main-frame .right-sidebar {
+    position: sticky;
+    top: var(--sl-nav-height);
+    height: calc(100vh - var(--sl-nav-height));
+    padding-top: 0;
+  }
+
+  .main-frame .right-sidebar-panel .sl-container {
+    width: auto;
+    max-width: none;
+  }
+}
+
 @media (min-width: 50rem) {
   html {
     overflow-y: scroll;
