@@ -1,5 +1,4 @@
 ---
-import EditLink from "@astrojs/starlight/components/EditLink.astro";
 import LastUpdated from "@astrojs/starlight/components/LastUpdated.astro";
 import Pagination from "@astrojs/starlight/components/Pagination.astro";
 import { current } from "../data/manifest.ts";
@@ -36,7 +35,6 @@ const profiles = [
     <div class="article-end">
       <Pagination />
       <div class="article-meta">
-        <EditLink />
         {found && (
           <a class="report" href={`https://github.com/${found.product.repo}/issues`}>
             {text.reportIssue}

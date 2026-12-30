@@ -62,7 +62,6 @@ function writePages(options: Options, { checkout, product }: Loaded, version: Ve
     const data = {
       title: page.data.title,
       description: page.data.description,
-      editUrl: `https://github.com/${checkout.repo}/edit/${checkout.branch}/docs/${page.path}`,
       ...(date && { lastUpdated: new Date(date) }),
       ...(!version.current && { pagefind: false }),
       ...(page.id === "index" && { tableOfContents: false }),
