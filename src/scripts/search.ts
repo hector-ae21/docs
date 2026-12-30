@@ -1,9 +1,10 @@
 import type { Pagefind } from "../../types/search.ts";
+import { listbox } from "./listbox.ts";
 
 const dialog = document.querySelector<HTMLDialogElement>("dialog[data-search]")!;
 const openers = document.querySelectorAll<HTMLButtonElement>("[data-search-open]");
 const input = dialog.querySelector("input")!;
-const scope = dialog.querySelector("select")!;
+const scope = listbox(dialog.querySelector<HTMLElement>("[data-listbox]")!);
 const status = dialog.querySelector<HTMLElement>(".search-status")!;
 const all = dialog.querySelector<HTMLButtonElement>(".search-all")!;
 const list = dialog.querySelector<HTMLUListElement>(".search-results")!;
@@ -75,7 +76,7 @@ dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
 input.addEventListener("input", () => void search());
-scope.addEventListener("change", () => void search());
+scope.element.addEventListener("change", () => void search());
 all.addEventListener("click", () => {
   scope.value = "";
   void search();

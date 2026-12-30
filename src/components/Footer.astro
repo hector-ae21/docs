@@ -16,19 +16,18 @@ import {
 import { languageOf, strings } from "../i18n.ts";
 import Icon from "./Icon.astro";
 import Install from "./Install.astro";
-import LanguageSwitch from "./LanguageSwitch.astro";
-import ThemeButton from "./ThemeButton.astro";
 import "../styles/footer.css";
 
 const { locale, hasSidebar, entry } = Astro.locals.starlightRoute;
 const text = strings[languageOf(locale)];
 const found = current(entry.data.portal);
+/** The home page offers the app in a panel of its own, right above the footer. */
+const home = /^\/(es\/)?$/.test(Astro.url.pathname);
 const profiles = [
   { label: text.github, href: GITHUB_URL, icon: "github" },
   { label: text.linkedin, href: LINKEDIN_URL, icon: "linkedin" },
   { label: text.orcid, href: ORCID_URL, icon: "orcid" },
   { label: text.npm, href: NPM_URL, icon: "npm" },
-  { label: text.support, href: SUPPORT_URL, icon: "coffee" },
 ];
 ---
 
@@ -57,30 +56,34 @@ const profiles = [
         <span>{text.footerLine}</span>
       </span>
     </p>
-    <ul class="footer-profiles">
-      {
-        profiles.map((profile) => (
-          <li>
-            <a class="icon-button" href={profile.href} aria-label={profile.label}>
-              <Icon name={profile.icon} />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="footer-actions">
+      <ul class="footer-profiles">
+        {
+          profiles.map((profile) => (
+            <li>
+              <a class="icon-button" href={profile.href} aria-label={profile.label}>
+                <Icon name={profile.icon} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      {!home && <Install />}
+    </div>
   </div>
   <div class="footer-bottom">
-    <p>{`© ${new Date().getFullYear()}`}</p>
-    <a href={`${PORTAL_URL}/blob/main/LICENSE`}>{text.licence}</a>
-    <a href={PERSONAL_URL}>harrechea.dev</a>
-    <a href={PORTAL_URL}>{text.siteSource}</a>
-    <div class="footer-install">
-      <Install />
-    </div>
-    <div class="footer-switches">
-      <LanguageSwitch />
-      <ThemeButton />
-    </div>
+    <p>
+      {`© ${new Date().getFullYear()} ${OWNER} · `}
+      <a href={`${PORTAL_URL}/blob/main/LICENSE`} aria-label={text.licence}>MIT</a>
+    </p>
+    <a class="footer-support" href={SUPPORT_URL}>
+      <Icon name="heart" size={16} />
+      {text.support}
+    </a>
+    <p class="footer-links">
+      <a href={PERSONAL_URL}>harrechea.dev</a>
+      <a href={PORTAL_URL}>{text.siteSource}</a>
+    </p>
   </div>
 </footer>
 

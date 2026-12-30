@@ -1,21 +1,56 @@
 ---
+import { languages } from "../../tools/lib/paths.ts";
 import { catalogueAddress } from "../data/home.ts";
 import { languageOf, strings } from "../i18n.ts";
 import Icon from "./Icon.astro";
 
 const { entry, locale } = Astro.locals.starlightRoute;
-const language = languageOf(locale);
-const other = language === "en" ? "es" : "en";
+const current = languageOf(locale);
+const text = strings[current];
 const path = entry.id === "404" ? "/" : Astro.url.pathname.replace(/^\/es(?=\/|$)/, "") || "/";
-const listing = Astro.url.pathname.replace(/\/?$/, "/") === catalogueAddress[language];
-const href = listing ? catalogueAddress[other] : other === "es" ? `/es${path}` : path;
+const listing = Astro.url.pathname.replace(/\/?$/, "/") === catalogueAddress[current];
+const options = languages.map((code) => ({
+  code,
+  name: strings[code].languageName,
+  href: listing ? catalogueAddress[code] : code === "en" ? path : `/${code}${path}`,
+}));
 ---
 
-<a class="language-link" href={href} lang={other} hreflang={other} data-language={other}>
-  <Icon name="globe" size={16} />
-  <span>{strings[other].languageName}</span>
-</a>
+<details class="dropdown language-menu" data-dropdown>
+  <summary>
+    <Icon name="languages" size={16} />
+    <span class="visually-hidden">{text.language}: </span>
+    <span class="language-code">{current.toUpperCase()}</span>
+    <Icon name="chevron-down" size={14} />
+  </summary>
+  <div class="popover">
+    <p class="popover-title">{text.language}</p>
+    <ul>
+      {
+        options.map((option) => (
+          <li>
+            <a
+              class="popover-item"
+              href={option.href}
+              lang={option.code}
+              hreflang={option.code}
+              aria-current={option.code === current ? "true" : undefined}
+              data-language={option.code}
+            >
+              <span class="language-chip" aria-hidden="true">
+                {option.code.toUpperCase()}
+              </span>
+              <span>{option.name}</span>
+              {option.code === current && <Icon name="check" size={16} />}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</details>
 
 <script>
+  import "../scripts/dropdown.ts";
   import "../scripts/language.ts";
 </script>

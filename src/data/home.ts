@@ -55,21 +55,13 @@ export const featured: string[] = [
 
 const destination = (repo: string, page: string, label: Localized): Destination => ({ repo: `hector-ae21/${repo}`, page, label });
 
-/** Short links under the search field. */
-export const shortcuts: Destination[] = [
-  destination("octoform", "getting-started/index", { en: "Start with Octoform", es: "Empezar con Octoform" }),
-  destination("ai_sharedgraph", "getting-started/quick-start", { en: "Sharedgraph quick start", es: "Sharedgraph en minutos" }),
-  destination("ai_rup-flow", "getting-started/installation", { en: "Install rup-flow", es: "Instalar rup-flow" }),
-  destination("http-response-client", "reference/errors", { en: "HTTP errors", es: "Errores HTTP" }),
-];
-
+/** The link of a card to what is particular to its project, one at most; a project with none has only the link to its documentation. */
 export const tasks: Destination[] = [
   destination("octoform", "guides/plan-and-apply", { en: "Review a change before applying it", es: "Revisar un cambio antes de aplicarlo" }),
   destination("kitsuform", "guides/correct-drift", { en: "Detect and correct drift", es: "Detectar y corregir desviaciones" }),
   destination("ai_sharedgraph", "getting-started/quick-start", { en: "Find who calls a function", es: "Saber quién llama a una función" }),
   destination("ai_rup-flow", "getting-started/first-documentation", { en: "Turn requirements into diagrams", es: "Convertir requisitos en diagramas" }),
   destination("http-response-client", "getting-started/first-error", { en: "Return typed HTTP errors", es: "Devolver errores HTTP tipados" }),
-  destination("octoform", "automation/reviewed-apply", { en: "Run it in a pipeline", es: "Ejecutarlo en un pipeline" }),
 ];
 
 export const externalSites: ExternalSite[] = [

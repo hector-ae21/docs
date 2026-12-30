@@ -1,9 +1,39 @@
 ---
 import { languageOf, strings } from "../i18n.ts";
+import Icon from "./Icon.astro";
 
-const { locale } = Astro.locals.starlightRoute;
-const text = strings[languageOf(locale)];
+interface Props {
+  /** A pill is the button alone; a panel also says what installing gives. */
+  variant?: "pill" | "panel";
+}
+
+const { variant = "pill" } = Astro.props;
+const text = strings[languageOf(Astro.locals.starlightRoute.locale)];
+const Wrapper = variant === "panel" ? "section" : "div";
 ---
 
-<button type="button" class="install" data-install hidden>{text.install}</button>
-<p class="install-hint" data-install-hint hidden>{text.installHint}</p>
+<Wrapper
+  class={variant === "panel" ? "install-panel" : "install"}
+  aria-labelledby={variant === "panel" ? "app-title" : undefined}
+  data-install
+  hidden
+>
+  {
+    variant === "panel" && (
+      <>
+        <img src="/app/icon-192.png" alt="" width="56" height="56" loading="lazy" />
+        <div>
+          <h2 id="app-title">{text.appTitle}</h2>
+          <p>{text.appText}</p>
+        </div>
+      </>
+    )
+  }
+  <div class="install-actions">
+    <button type="button" class="install-button" data-install-button>
+      <Icon name="monitor-down" size={16} />
+      {text.install}
+    </button>
+    <p class="install-hint" data-install-hint hidden>{text.installHint}</p>
+  </div>
+</Wrapper>

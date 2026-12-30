@@ -6,7 +6,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { otherGroup, projectGroups } from "../../src/data/home.ts";
 import { generate } from "../../tools/lib/generate.ts";
-import { destinations, featuredProducts, groupProducts, latestReleases, releaseOf } from "../../tools/lib/home.ts";
+import { destinations, featuredProducts, groupProducts, releaseOf } from "../../tools/lib/home.ts";
 import type { Page } from "../../types/check.ts";
 import type { ProductSource } from "../../types/contract.ts";
 import type { SiteProduct } from "../../types/manifest.ts";
@@ -43,7 +43,6 @@ for (const count of [1, 5, 40]) {
     assert.ok(grouped.every((entry) => entry.products.length > 0));
     assert.equal(featuredProducts(products, ["example/demo-1", "example/missing"]).length, 1);
     assert.equal(featuredProducts(products, []).length, Math.min(count, 6));
-    assert.equal(latestReleases(products).length, Math.min(count, 5));
   });
 }
 
@@ -58,13 +57,6 @@ test("a project of an unknown group falls into the last one", () => {
       ["other", ["demo-4"]],
     ],
   );
-});
-
-test("the latest releases are ordered by date, and those without one come last", () => {
-  const [first, second, third] = catalogue(3) as [SiteProduct, SiteProduct, SiteProduct];
-  second.release = { date: "2026-01-02" };
-  third.release = { date: "2026-03-04" };
-  assert.deepEqual(latestReleases([first, second, third]), [third, second, first]);
 });
 
 test("a destination must exist, unless its project is not part of the build", () => {

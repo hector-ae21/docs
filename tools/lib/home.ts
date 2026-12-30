@@ -11,8 +11,6 @@ export const GROUP_LIMIT = 6;
 export const PANEL_LIMIT = 2;
 /** Products the drawing of the home page has room for. */
 export const FEATURED_LIMIT = 6;
-/** Releases the home page lists. */
-export const LATEST_LIMIT = 5;
 
 /** Reads the changelog of a product. A date is given only when it is written beside the version. */
 export function releaseOf(pages: Page[], version: string): Release {
@@ -55,11 +53,6 @@ export function groupProducts(products: SiteProduct[], groups: ProjectGroup[], o
 export function featuredProducts(products: SiteProduct[], featured: string[]): SiteProduct[] {
   const chosen = featured.flatMap((repo) => products.find((product) => product.repo === repo) ?? []);
   return (chosen.length > 0 ? chosen : products).slice(0, FEATURED_LIMIT);
-}
-
-/** The most recently released products; those whose changelog gives no date come last. */
-export function latestReleases(products: SiteProduct[]): SiteProduct[] {
-  return [...products].sort((a, b) => (b.release.date ?? "").localeCompare(a.release.date ?? "")).slice(0, LATEST_LIMIT);
 }
 
 /**

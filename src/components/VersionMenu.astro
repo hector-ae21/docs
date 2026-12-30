@@ -20,16 +20,16 @@ const versions = found
 {
   found &&
     (versions.length > 1 ? (
-      <details class="versions">
+      <details class="dropdown versions" data-dropdown>
         <summary class="chip">
           <span class="visually-hidden">{strings[language].versions}</span>
           v{found.version.version}
           <Icon name="chevron-down" size={14} />
         </summary>
-        <ul>
+        <ul class="popover">
           {versions.map((version) => (
             <li>
-              <a href={version.href} aria-current={version.major === found.version.major ? "true" : undefined}>
+              <a class="popover-item" href={version.href} aria-current={version.major === found.version.major ? "true" : undefined}>
                 v{version.version}
               </a>
             </li>
@@ -40,3 +40,7 @@ const versions = found
       <span class="chip">v{found.version.version}</span>
     ))
 }
+
+<script>
+  import "../scripts/dropdown.ts";
+</script>
