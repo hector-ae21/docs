@@ -5,7 +5,8 @@ TSDoc only, shared types live in `types/`, and commits follow
 [Conventional Commits](https://www.conventionalcommits.org/).
 
 Some rules of `html-validate` are off in `.htmlvalidate.json` because the markup that Starlight and
-Expressive Code generate does not follow them.
+Expressive Code generate does not follow them. A listbox is allowed instead of a native `<select>`, which the browser would draw
+its own way.
 
 ## The contract with a product
 

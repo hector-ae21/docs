@@ -88,6 +88,21 @@ test("installing is offered only when the browser can", async ({ page }) => {
   await expect(button).toBeHidden();
 });
 
+test("the home page offers the app in its closing row only when it can be installed", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.locator(".install-panel");
+  await expect(panel).toBeHidden();
+  await page.evaluate(() => {
+    const event = Object.assign(new Event("beforeinstallprompt"), { prompt: async () => {}, userChoice: Promise.resolve({ outcome: "dismissed" }) });
+    window.dispatchEvent(event);
+  });
+  await expect(panel.getByRole("heading", { name: "Take the documentation with you" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Install the app" })).toBeVisible();
+  await expect(page.locator(".site-footer [data-install]")).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect(panel).toBeHidden();
+});
+
 test.describe("on an iPhone", () => {
   test.use({
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
@@ -95,7 +110,7 @@ test.describe("on an iPhone", () => {
 
   test("installing explains how to add it to the home screen", async ({ page }) => {
     await page.goto("/sample-tool/getting-started/install/");
-    await page.locator(".site-footer [data-install]").click();
+    await page.locator(".site-footer [data-install-button]").click();
     await expect(page.locator(".site-footer [data-install-hint]")).toContainText("Add to Home Screen");
   });
 });

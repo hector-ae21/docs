@@ -1,14 +1,16 @@
 ---
+import { destinations } from "../../tools/lib/home.ts";
 import { address } from "../../tools/lib/paths.ts";
 import type { Language } from "../../types/contract.ts";
 import type { SiteProduct } from "../../types/manifest.ts";
+import { tasks } from "../data/home.ts";
 import { strings } from "../i18n.ts";
 import Icon from "./Icon.astro";
 
 interface Props {
   product: SiteProduct;
   language: Language;
-  /** A panel shows the install command and larger links; a compact card only the essentials. */
+  /** A panel shows the install command and its links; a compact card is one link as a whole. */
   variant: "panel" | "compact";
   level?: 3 | 4;
 }
@@ -16,15 +18,13 @@ interface Props {
 const { product, language, variant, level = 3 } = Astro.props;
 const text = strings[language];
 const version = product.versions.find((item) => item.current)!;
-const first = (folder: string): string | undefined => version.pages.find((page) => page.startsWith(`${folder}/`));
-const links = [
-  { label: text.getStarted, icon: "rocket", page: first("getting-started") },
-  { label: text.guides, icon: "compass", page: variant === "panel" ? first("guides") : undefined },
-  { label: text.reference, icon: "book-open", page: first("reference") },
-  { label: text.changelog, icon: "history", page: product.release.page },
-].flatMap(({ label, icon, page }) => (page ? [{ label, icon, href: address(language, version.prefix, page) }] : []));
+const links = destinations(tasks, [product]).map(({ page, label }) => ({
+  label: label[language],
+  href: address(language, version.prefix, page),
+}));
+const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const Heading = `h${level}` as "h3" | "h4";
-const { pro } = product.release;
+const { date, pro } = product.release;
 ---
 
 <article
@@ -40,6 +40,7 @@ const { pro } = product.release;
       </Heading>
       <p class="versions-line">
         <span class="chip">v{version.version}</span>
+        {date && <time datetime={date}>{day.format(new Date(date))}</time>}
         {pro && <a class="chip pro" href={address(language, version.prefix, pro.page)}>{text.pro} {pro.version}</a>}
       </p>
     </div>
@@ -67,15 +68,18 @@ const { pro } = product.release;
     )
   }
   {
-    links.length > 0 && (
+    variant === "panel" && (
       <ul class="doorways">
+        <li>
+          <a class="open" href={address(language, version.prefix, "index")}>
+            {text.openDocs}
+            <span class="visually-hidden"> {product.title}</span>
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </li>
         {links.map((link) => (
           <li>
-            <a href={link.href}>
-              <Icon name={link.icon} size={16} />
-              {link.label}
-              <span class="visually-hidden"> {product.title}</span>
-            </a>
+            <a href={link.href}>{link.label}</a>
           </li>
         ))}
       </ul>

@@ -1,0 +1,50 @@
+---
+import type { ListboxOption } from "../../types/listbox.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  label: string;
+  options: ListboxOption[];
+  /** Value chosen at first; the first option when none has it. */
+  value: string;
+}
+
+const { id, label, options, value } = Astro.props;
+const chosen = options.find((option) => option.value === value) ?? options[0]!;
+---
+
+<div class="listbox" data-listbox data-value={chosen.value}>
+  <span id={`${id}-label`}>{label}</span>
+  <div class="listbox-control">
+    <button
+      type="button"
+      id={`${id}-button`}
+      aria-haspopup="listbox"
+      aria-expanded="false"
+      aria-controls={`${id}-list`}
+      aria-labelledby={`${id}-label ${id}-button`}
+    >
+      <img src={chosen.image} alt="" width="20" height="20" />
+      <span data-listbox-value>{chosen.label}</span>
+      <Icon name="chevron-down" size={14} />
+    </button>
+    <ul class="popover" role="listbox" id={`${id}-list`} aria-labelledby={`${id}-label`} tabindex="-1" hidden>
+      {
+        options.map((option, index) => (
+          <li
+            class="popover-item"
+            role="option"
+            id={`${id}-option-${index}`}
+            aria-selected={option === chosen ? "true" : "false"}
+            data-value={option.value}
+          >
+            <img src={option.image} alt="" width="20" height="20" />
+            <span>{option.label}</span>
+            <Icon name="check" size={16} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

@@ -48,7 +48,6 @@
 
 .search-dialog {
   max-height: min(40rem, 100% - 3rem - var(--safe-top) - var(--safe-bottom));
-  overscroll-behavior: contain;
 }
 
 @media (max-width: 49.99rem) {
@@ -67,24 +66,35 @@
   }
 }
 
-.install {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
+.install-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
   font-size: 0.875rem;
-  text-decoration: underline;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.install:hover {
+.install-button .icon {
   color: var(--accent);
 }
 
+.install-button:hover {
+  border-color: var(--accent);
+  background: var(--inset);
+}
+
 .install-hint {
-  flex-basis: 100%;
-  margin: 0;
+  max-width: 18rem;
+  margin: 0.5rem 0 0;
   color: var(--muted);
   font-size: 0.8125rem;
 }

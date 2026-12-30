@@ -35,6 +35,16 @@ for (const scheme of ["dark", "light"] as const) {
       await page.getByRole("searchbox").fill("plan");
       await expect(page.locator(".search-results li").first()).toBeVisible();
       expect(await violations(page)).toEqual([]);
+      await page.getByRole("button", { name: /^Search in/ }).click();
+      await expect(page.getByRole("listbox")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test("accessibility of the language menu and the install offer", async ({ page }) => {
+      await page.goto("/");
+      await page.evaluate(() => window.dispatchEvent(new Event("beforeinstallprompt")));
+      await page.locator(".bar .language-menu summary").click();
+      expect(await violations(page)).toEqual([]);
     });
   });
 }

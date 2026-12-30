@@ -78,7 +78,9 @@ test("the theme follows the system until it is chosen", async ({ page, isMobile 
 test("a chosen language is kept, and a link in another language is respected", async ({ page }) => {
   await page.goto("/sample-tool/");
   if (await page.locator(".sl-menu-button").isVisible()) await page.locator(".sl-menu-button").click();
-  await page.locator(":is(.bar, .menu-footer) .language-link:visible").click();
+  const menu = page.locator(":is(.bar, .menu-footer) .language-menu:visible");
+  await menu.locator("summary").click();
+  await menu.getByRole("link", { name: "Español" }).click();
   await expect(page).toHaveURL(/\/es\/sample-tool\/$/);
   await page.goto("/sample-tool/");
   await expect(page).toHaveURL(/localhost:\d+\/sample-tool\/$/);
@@ -97,8 +99,8 @@ test("the version menu lists every maintained version", async ({ page, isMobile 
 test("search starts in the current product and can leave it", async ({ page }) => {
   await page.goto("/sample-kit/");
   await page.getByRole("button", { name: "Search" }).click();
-  const scope = page.getByRole("combobox");
-  await expect(scope).toHaveValue("Sample Kit");
+  const scope = page.getByRole("button", { name: /^Search in/ });
+  await expect(scope).toContainText("Sample Kit");
   await page.getByRole("searchbox").fill("command");
   await expect(page.locator(".search-status")).toContainText("No results");
   await page.getByRole("button", { name: "Search all products" }).click();
@@ -152,4 +154,72 @@ test("the list of projects is filtered by text", async ({ page }) => {
   await expect(page.getByRole("status").filter({ hasText: "1 project" })).toBeVisible();
   await filter.fill("nothing like this");
   await expect(page.getByText("No project matches.")).toBeVisible();
+});
+
+test("the scope of the search is a list that works by keyboard", async ({ page }) => {
+  await page.goto("/sample-kit/");
+  await page.getByRole("button", { name: "Search" }).click();
+  const scope = page.getByRole("button", { name: /^Search in/ });
+  const list = page.getByRole("listbox");
+  await scope.press("ArrowDown");
+  await expect(list).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(scope).toBeFocused();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await scope.press("Enter");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  await expect(scope).toContainText("All products");
+  await expect(scope).toBeFocused();
+  await expect(list).toBeHidden();
+  await scope.press(" ");
+  await page.keyboard.type("sample t");
+  await page.keyboard.press("Enter");
+  await expect(scope).toContainText("Sample Tool");
+  await scope.click();
+  await expect(list.getByRole("option", { name: "Sample Tool" })).toBeInViewport();
+  await page.getByRole("searchbox").click();
+  await expect(list).toBeHidden();
+  expect(await page.locator("select").count()).toBe(0);
+});
+
+test("the language menu opens inside the screen and closes with Escape", async ({ page, isMobile }) => {
+  for (const url of ["/", "/sample-tool/"]) {
+    await page.goto(url);
+    if (isMobile && url !== "/") await page.locator(".sl-menu-button").click();
+    const menu = page.locator(":is(.bar, .menu-footer) .language-menu:visible");
+    await menu.locator("summary").click();
+    const box = (await menu.locator(".popover").boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await page.keyboard.press("Escape");
+    await expect(menu.locator(".popover")).toBeHidden();
+    await expect(menu.locator("summary")).toBeFocused();
+  }
+});
+
+test("the home page shows each project in one card and offers the catalogue", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".product-card")).toHaveCount(2);
+  await expect(page.locator(".everything")).toHaveCount(0);
+  await page.getByRole("link", { name: "Open the documentation Sample Kit" }).click();
+  await expect(page).toHaveURL(/\/sample-kit\/$/);
+  await page.goto("/");
+  await page.getByRole("link", { name: "See all projects" }).click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the catalogue and the other language stay reachable", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "See all projects" })).toBeVisible();
+    const menu = page.locator(".bar .language-menu");
+    await menu.locator("summary").click();
+    await menu.getByRole("link", { name: "Español" }).click();
+    await expect(page).toHaveURL(/\/es\/$/);
+  });
 });

@@ -1,12 +1,12 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { destinations, featuredProducts, GROUP_LIMIT, groupProducts, latestReleases, PANEL_LIMIT } from "../../tools/lib/home.ts";
-import { address } from "../../tools/lib/paths.ts";
+import { featuredProducts, GROUP_LIMIT, groupProducts, PANEL_LIMIT } from "../../tools/lib/home.ts";
 import type { Language } from "../../types/contract.ts";
-import { catalogueAddress, externalSites, featured, otherGroup, projectGroups, shortcuts, tasks } from "../data/home.ts";
+import { catalogueAddress, externalSites, featured, otherGroup, projectGroups } from "../data/home.ts";
 import { manifest } from "../data/manifest.ts";
 import { strings } from "../i18n.ts";
 import Icon from "./Icon.astro";
+import Install from "./Install.astro";
 import ProductCard from "./ProductCard.astro";
 import ProductMap from "./ProductMap.astro";
 import "../styles/home.css";
@@ -18,17 +18,8 @@ interface Props {
 const { language } = Astro.props;
 const text = strings[language];
 const { products } = manifest;
-const current = (product: (typeof products)[number]) => product.versions.find((item) => item.current)!;
-const link = <Item extends ReturnType<typeof destinations>[number]>({ product, page, label }: Item) => ({
-  product,
-  label: label[language],
-  href: address(language, current(product).prefix, page),
-});
-const quick = destinations(shortcuts, products).map(link);
-const wanted = destinations(tasks, products).map(link);
 const groups = groupProducts(products, projectGroups, otherGroup);
-const latest = latestReleases(products);
-const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const someLeftOut = groups.some((entry) => entry.products.length > GROUP_LIMIT);
 ---
 
 <StarlightPage
@@ -45,22 +36,11 @@ const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "short", 
             <span>{text.heroSearch}</span>
             <kbd aria-hidden="true">Ctrl K</kbd>
           </button>
-          <noscript>
-            <a class="search-field" href={catalogueAddress[language]}>
-              <Icon name="list" size={20} />
-              <span>{text.allProjects}</span>
-            </a>
-          </noscript>
         </div>
-        <ul class="shortcuts" aria-label={text.heroShortcuts}>
-          {
-            quick.map((item) => (
-              <li>
-                <a href={item.href}>{item.label}</a>
-              </li>
-            ))
-          }
-        </ul>
+        <a class="browse" href={catalogueAddress[language]}>
+          {text.browseProjects}
+          <Icon name="arrow-right" size={16} />
+        </a>
       </div>
       <ProductMap language={language} products={featuredProducts(products, featured)} />
     </div>
@@ -91,66 +71,19 @@ const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "short", 
       })
     }
 
-    <p class="everything">
-      <a href={catalogueAddress[language]}>
-        {text.allProjects}
-        <Icon name="arrow-right" size={16} />
-      </a>
-    </p>
-
     {
-      wanted.length > 0 && (
-        <section aria-labelledby="tasks-title">
-          <div class="section-head">
-            <h2 id="tasks-title">{text.tasksHeading}</h2>
-          </div>
-          <ul class="tasks">
-            {wanted.map((task) => (
-              <li class="tone" style={`--light:${task.product.theme.light.accent};--dark:${task.product.theme.dark.accent}`}>
-                <img src={task.product.mark} alt="" width="36" height="36" />
-                <span>
-                  <a href={task.href}>{task.label}</a>
-                  <small>{task.product.title}</small>
-                </span>
-                <Icon name="arrow-right" size={18} />
-              </li>
-            ))}
-          </ul>
-        </section>
+      someLeftOut && (
+        <p class="everything">
+          <a href={catalogueAddress[language]}>
+            {text.allProjects}
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </p>
       )
     }
 
     <div class="closing">
-      <section aria-labelledby="latest-title">
-        <div class="section-head">
-          <h2 id="latest-title">{text.latestHeading}</h2>
-        </div>
-        <ul class="latest">
-          {
-            latest.map((product) => (
-              <li>
-                <img src={product.mark} alt="" width="28" height="28" />
-                <a class="latest-name" href={address(language, current(product).prefix, "index")}>
-                  {product.title}
-                </a>
-                <span class="latest-version">v{current(product).version}</span>
-                <span class="latest-date">
-                  {product.release.date && (
-                    <time datetime={product.release.date}>{day.format(new Date(product.release.date))}</time>
-                  )}
-                </span>
-                {product.release.page && (
-                  <a class="latest-log" href={address(language, current(product).prefix, product.release.page)}>
-                    {text.changelog}
-                    <span class="visually-hidden"> {product.title}</span>
-                  </a>
-                )}
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-      <section aria-labelledby="more-title">
+      <section class="more" aria-labelledby="more-title">
         <div class="section-head">
           <h2 id="more-title">{text.moreHeading}</h2>
         </div>
@@ -168,6 +101,7 @@ const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "short", 
           }
         </ul>
       </section>
+      <Install variant="panel" />
     </div>
   </div>
 </StarlightPage>

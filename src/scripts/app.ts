@@ -10,7 +10,7 @@ const iosSafari = (): boolean => {
 };
 
 const show = (visible: boolean): void => {
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-install]")) button.hidden = !visible;
+  for (const offer of document.querySelectorAll<HTMLElement>("[data-install]")) offer.hidden = !visible;
   if (!visible) for (const hint of document.querySelectorAll<HTMLElement>("[data-install-hint]")) hint.hidden = true;
 };
 
@@ -33,7 +33,7 @@ if (iosSafari() && !standalone()) show(true);
 document.addEventListener("click", async (event) => {
   const target = event.target as Element;
   if (target.closest("[data-back]")) history.back();
-  const button = target.closest("[data-install]");
+  const button = target.closest("[data-install-button]");
   if (!button) return;
   if (prompt) {
     const pending = prompt;

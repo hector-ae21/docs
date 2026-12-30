@@ -2,11 +2,16 @@
 import { current, manifest } from "../data/manifest.ts";
 import { languageOf, strings } from "../i18n.ts";
 import Icon from "./Icon.astro";
+import Listbox from "./Listbox.astro";
 
 const { entry, locale } = Astro.locals.starlightRoute;
 const text = strings[languageOf(locale)];
 const found = current(entry.data.portal);
 const { searchEmpty, searchResults, searchResult, searchUnavailable } = text;
+const scopes = [
+  { value: "", label: text.searchAll, image: "/favicon.svg" },
+  ...manifest.products.map((product) => ({ value: product.title, label: product.title, image: product.mark })),
+];
 ---
 
 <button type="button" class="search-open" aria-haspopup="dialog" data-search-open hidden>
@@ -27,21 +32,9 @@ const { searchEmpty, searchResults, searchResult, searchUnavailable } = text;
       <span>{text.searchClose}</span>
     </button>
   </div>
-  <p class="search-scope">
-    <label>
-      <span>{text.searchScope}</span>
-      <select>
-        <option value="">{text.searchAll}</option>
-        {
-          manifest.products.map((product) => (
-            <option value={product.title} selected={product.slug === found?.product.slug}>
-              {product.title}
-            </option>
-          ))
-        }
-      </select>
-    </label>
-  </p>
+  <div class="search-scope">
+    <Listbox id="search-scope" label={text.searchScope} options={scopes} value={found?.product.title ?? ""} />
+  </div>
   <p class="search-status" role="status"></p>
   <button type="button" class="button search-all" hidden>{text.searchEmptyAll}</button>
   <ul class="search-results"></ul>
